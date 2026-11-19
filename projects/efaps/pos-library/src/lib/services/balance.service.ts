@@ -1,8 +1,9 @@
 import { HttpClient } from "@angular/common/http";
-import { Injectable } from "@angular/core";
-import { BehaviorSubject, Observable } from "rxjs";
+import { Injectable, signal } from "@angular/core";
+import { Observable } from "rxjs";
 import { tap } from "rxjs/operators";
 
+import { toObservable } from "@angular/core/rxjs-interop";
 import { Balance, BalanceSummary, CashEntry, PrintResponse } from "../model";
 import { AuthService } from "./auth.service";
 import { ConfigService } from "./config.service";
@@ -13,9 +14,9 @@ import { WorkspaceService } from "./workspace.service";
   deps: [HttpClient, AuthService, ConfigService, WorkspaceService],
 })
 export class BalanceService {
-  private balance: Balance | null = null;
-  private balanceSource = new BehaviorSubject<Balance | null>(this.balance);
-  currentBalance = this.balanceSource.asObservable();
+  readonly current = signal<Balance | undefined>(undefined);
+
+  currentBalance = toObservable(this.current);
   private workspaceOid: string | undefined;
 
   constructor(
@@ -25,7 +26,6 @@ export class BalanceService {
     private workspaceService: WorkspaceService,
   ) {
     this.setup();
-    this.load();
   }
 
   private setup() {
@@ -35,7 +35,7 @@ export class BalanceService {
           this.load();
           break;
         case "logout":
-          this.balanceSource.next(null);
+          this.current.set(undefined);
       }
     });
     this.workspaceService.currentWorkspace.subscribe((ws) => {
@@ -44,15 +44,15 @@ export class BalanceService {
         this.load();
       } else {
         this.workspaceOid = undefined;
-        this.balanceSource.next(null);
       }
     });
   }
 
   private load() {
+    this.authService.login;
     this.getCurrent(false).subscribe({
       next: (balance) => {
-        this.balanceSource.next(balance);
+        this.current.set(balance);
       },
       error: (error) => {
         if (error.status !== 404) {
@@ -70,9 +70,9 @@ export class BalanceService {
   }
 
   init() {
-    this.getCurrent(true).subscribe((_balance) =>
-      this.balanceSource.next(_balance),
-    );
+    this.getCurrent(true).subscribe((balance) => {
+      this.current.set(balance);
+    });
   }
 
   addCashEntries(
@@ -89,7 +89,7 @@ export class BalanceService {
     const url = `${this.config.baseUrl}/balance/${balance.id}`;
     return this.http
       .put<Balance>(url, balance)
-      .pipe(tap(() => this.balanceSource.next(null)));
+      .pipe(tap(() => this.current.set(undefined)));
   }
 
   getSummary(balance: Balance): Observable<BalanceSummary> {
@@ -103,7 +103,7 @@ export class BalanceService {
   }
 
   /*
-   * this should only  be used to veriy against the sever not to init
+   * this should only be used to veriy against the sever not to init
    */
   hasCurrent(): Observable<Boolean> {
     return new Observable((observer) => {

@@ -1,7 +1,8 @@
 import { HttpClient } from "@angular/common/http";
-import { Injectable } from "@angular/core";
-import { BehaviorSubject, Observable } from "rxjs";
+import { Injectable, signal } from "@angular/core";
+import { Observable } from "rxjs";
 
+import { toObservable } from "@angular/core/rxjs-interop";
 import { PersistenceObject } from "../model";
 import { PosLayout, SpotConfig, Workspace } from "../model/index";
 import { AuthService } from "./auth.service";
@@ -21,11 +22,9 @@ import { ConfigService } from "./config.service";
 })
 export class WorkspaceService {
   SpotConfig = SpotConfig;
-  private current?: Workspace | null;
-  private currentSource = new BehaviorSubject<Workspace | undefined | null>(
-    this.current,
-  );
-  currentWorkspace = this.currentSource.asObservable();
+
+  readonly current = signal<Workspace | undefined>(undefined);
+  currentWorkspace = toObservable(this.current);
   workspaces: PersistenceObject;
   private autoPayment = false;
 
@@ -50,7 +49,7 @@ export class WorkspaceService {
   }
 
   public hasCurrent(): Promise<boolean> {
-    if (this.currentSource.getValue()) {
+    if (this.current()) {
       return new Promise<boolean>((resolve) => resolve(true));
     }
     var workspaceOid: string | undefined;
@@ -85,13 +84,12 @@ export class WorkspaceService {
   }
 
   public logout() {
-    this.currentSource.next(null);
+    this.current.set(undefined);
   }
 
-  public setCurrent(_workspace: Workspace) {
-    this.current = _workspace;
-    this.currentSource.next(_workspace);
-    this.storeCurrentWorkspace(_workspace.oid);
+  public setCurrent(workspace: Workspace) {
+    this.current.set(workspace);
+    this.storeCurrentWorkspace(workspace.oid);
     this.collectService.getCollectors().subscribe({
       next: (collectors) =>
         (this.autoPayment = collectors && collectors.length > 0),
@@ -123,37 +121,29 @@ export class WorkspaceService {
   }
 
   public showSpots() {
-    if (
-      this.current &&
-      this.current.spotConfig &&
-      this.current.spotConfig != SpotConfig.NONE
-    ) {
+    const cw = this.current();
+    if (cw && cw.spotConfig && cw.spotConfig != SpotConfig.NONE) {
       return true;
     }
     return false;
   }
 
   public getSpotSize(): number {
-    return this.current && this.current.spotCount ? this.current.spotCount : 0;
+    const cw = this.current();
+    return cw && cw.spotCount ? cw.spotCount : 0;
   }
 
   public showInventory(): boolean {
-    if (
-      this.current &&
-      this.current.warehouseOid &&
-      this.current.warehouseOid.length > 0
-    ) {
+    const cw = this.current();
+    if (cw && cw.warehouseOid && cw.warehouseOid.length > 0) {
       return true;
     }
     return false;
   }
 
   public allowPayment(): boolean {
-    if (
-      this.current &&
-      this.current.docTypes &&
-      this.current.docTypes.length > 0
-    ) {
+    const cw = this.current();
+    if (cw && cw.docTypes && cw.docTypes.length > 0) {
       return true;
     }
     return false;
@@ -164,14 +154,14 @@ export class WorkspaceService {
   }
 
   public getWarehouseOid(): string | undefined {
-    return this.showInventory() && this.current?.warehouseOid
-      ? this.current.warehouseOid
+    const cw = this.current();
+    return this.showInventory() && cw?.warehouseOid
+      ? cw.warehouseOid
       : undefined;
   }
 
   public getPosLayout(): PosLayout {
-    return this.current && this.current.posLayout
-      ? this.current.posLayout
-      : PosLayout.GRID;
+    const cw = this.current();
+    return cw && cw.posLayout ? cw.posLayout : PosLayout.GRID;
   }
 }

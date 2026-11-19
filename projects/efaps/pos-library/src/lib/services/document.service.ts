@@ -14,7 +14,7 @@ import {
   Payable,
   PayableHead,
   Receipt,
-  Ticket
+  Ticket,
 } from "../model";
 import { ConfigService } from "./config.service";
 import { WorkspaceService } from "./workspace.service";
