@@ -1,6 +1,6 @@
 {
   "name": "pos-library",
-  "version": "13.0.6",
+  "version": "13.0.7",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -11,12 +11,12 @@
     "prettier": "prettier --write \"projects/**/*.ts\""
   },
   "dependencies": {
-    "@angular/common": "^22.2.5",
-    "@angular/compiler": "^22.2.5",
-    "@angular/core": "^22.2.5",
-    "@angular/forms": "^22.2.5",
-    "@angular/platform-browser": "^22.2.5",
-    "@angular/router": "^22.2.5",
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/forms": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/router": "^22.3.2",
     "@stomp/rx-stomp": "^2.4.0",
     "decimal.js": "^10.6.0",
     "just-clone": "^6.2.0",
@@ -25,10 +25,10 @@
     "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^22.2.6",
-    "@angular/cli": "^22.2.6",
-    "@angular/compiler-cli": "^22.2.5",
-    "@angular/language-service": "^22.2.5",
+    "@angular-devkit/build-angular": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.2",
+    "@angular/language-service": "^22.3.2",
     "@types/node": "^25.6.0",
     "@types/jasmine": "^6.0.0",
     "@vitest/browser-playwright": "^4.0.18",
@@ -36,8 +36,8 @@
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "^7.0.2",
     "jsdom": "^30.0.1",
-    "ng-packagr": "^22.2.6",
-    "prettier": "^3.10.0",
+    "ng-packagr": "^22.3.0",
+    "prettier": "^3.10.2",
     "prettier-plugin-organize-imports": "^4.3.0",
     "protractor": "~7.0.0",
     "ts-node": "^10.9.2",
