@@ -4,6 +4,5 @@ export interface Health {
 
 export enum HealthStatus {
   GREEN = "GREEN",
-  YELLOW = "YELLOW",
-  RED = "RED",
+  MAINTENANCE = "MAINTENANCE"
 }
