@@ -60,4 +60,5 @@ export enum WorkspaceFlag {
   jobOnPayment = 1 << 4,
   remote = 1 << 5,
   assignShoutOut = 1 << 6,
+  registerGuests = 1 << 7,
 }

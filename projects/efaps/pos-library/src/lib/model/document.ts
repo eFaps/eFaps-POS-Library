@@ -39,6 +39,7 @@ export interface Order extends Document {
   spot?: Spot;
   shoutout?: string;
   orderOptionKey?: string;
+  guests?: number;
 }
 /* tslint:disable-next-line */
 export interface Receipt extends Payable {}

@@ -21,6 +21,7 @@ import { DocumentService } from "./document.service";
 import { PartListService } from "./part-list.service";
 import { TaxService } from "./tax.service";
 import { WorkspaceService } from "./workspace.service";
+import { toObservable } from "@angular/core/rxjs-interop";
 
 @Injectable({
   providedIn: "root",
@@ -33,9 +34,9 @@ import { WorkspaceService } from "./workspace.service";
   ],
 })
 export class PosService {
-  private order: Order | null = null;
-  private orderSource = new BehaviorSubject<Order | null>(this.order);
-  currentOrder = this.orderSource.asObservable();
+  
+  readonly order = signal<Order | undefined>(undefined);
+  currentOrder = toObservable(this.order);
 
   private ticket: Item[] = [];
   private ticketSource = new BehaviorSubject<Item[]>(this.ticket);
@@ -78,6 +79,8 @@ export class PosService {
   private employeeRelations: EmployeeRelation[] | undefined;
 
   public shoutOut: string | undefined;
+
+  public guests = signal<number | undefined>(undefined);
 
   constructor(
     private http: HttpClient,
@@ -134,7 +137,8 @@ export class PosService {
     }
     this.contactOid = order.contactOid;
     this.shoutOut = order.shoutout;
-    this.orderSource.next(order);
+    this.guests.set(order.guests)
+    this.order.set(order);
     const items: Item[] = [];
     order.items
       .sort((a, b) => (a.index < b.index ? -1 : 1))
@@ -225,6 +229,7 @@ export class PosService {
           contactOid: this.contactOid,
           employeeRelations: this.employeeRelations,
           shoutout: this.shoutOut,
+          guests: this.guests()
         });
       }),
     );
@@ -287,6 +292,7 @@ export class PosService {
             employeeRelations: this.employeeRelations,
             shoutout: this.shoutOut,
             contactOid: this.contactOid,
+            guests: this.guests()
           }),
         );
       }),
@@ -312,7 +318,8 @@ export class PosService {
 
   public reset() {
     this.changeTicket([]);
-    this.orderSource.next(null);
+    this.order.set(undefined);
+    this.guests.set(undefined);
   }
 
   public set contactOid(contactOid: string | null | undefined) {
