@@ -11,6 +11,7 @@ export interface BalanceSummary {
   receiptDetail: SummaryDetail;
   ticketDetail: SummaryDetail;
   creditNoteDetail: SummaryDetail;
+  guests?: number;
 }
 
 export interface SummaryDetail {
